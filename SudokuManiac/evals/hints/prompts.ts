@@ -8,8 +8,7 @@
  * v4  v3 plus the solver's argument (proof.ts): which cells are ruled out and by which
  *     digit where. v3 left the reasons to the model, and gpt-oss-120b invented them.
  */
-import { moveProof } from './proof.ts';
-import { buildHintPrompt } from '../../src/lib/server/ai/prompts/hints.ts';
+import { buildHintPrompt, buildSolverHintPrompt } from '../../src/lib/server/ai/prompts/hints.ts';
 import type { HintCase } from './types.ts';
 import { describeMove, labelledBoard, type Move } from './sudoku.ts';
 
@@ -47,23 +46,9 @@ Return ONLY a JSON object, no markdown, in exactly this shape:
 			};
 
 		case 'v4': {
+			// The production prompt itself (prompts/hints.ts), so v4 measures what ships.
 			const move = pickMove(c);
-			return {
-				structured: false,
-				given: move,
-				prompt: `You are a Sudoku tutor. ${CONVENTIONS}
-
-${labelledBoard(c.playerGrid)}
-
-The next move, found by a solver: ${describeMove(move)}.
-Why it is forced (computed from the board, all true):
-${moveProof(c.playerGrid, move)
-	.map((f) => `- ${f}`)
-	.join('\n')}
-
-Explain this move to the player in 2-4 sentences, using only the facts above: point to where to look and what rules out the other options.
-Do not state anything about the board that is not in the list. Name cells as "row R, column C". Do NOT reveal any other digit.`
-			};
+			return { structured: false, given: move, prompt: buildSolverHintPrompt(c.playerGrid, move) };
 		}
 
 		case 'v3': {

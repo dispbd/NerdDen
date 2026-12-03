@@ -232,9 +232,23 @@ So r2c1 is the only cell of box 1 left for 5.
   (`baseline-hints-hard-2026-11-24.judge.jsonl`) is also partial (judge 52 / 70) and is not
   reported either.
 
+### v4 in production — 2026-12-04
+
+The tutor now uses v4 (`src/lib/server/ai/hints.ts`). The singles finder and the proof moved
+into the app (`src/lib/games/sudoku/singles.ts`) and the prompt into
+`src/lib/server/ai/prompts/hints.ts`; the evals re-export both, so the v4 they measure is the
+prompt production sends. After the move, the finder returns the same singles as before on all
+60 boards of both sets.
+
+Production picks a single only when it is safe to state: the board is 9×9, the player has no
+wrong digit on it (checked against `solve(puzzle)`; a wrong digit would end up in the "proof"),
+and the move matches the solution. Anything else gets the v1 prompt, as before. Smoke run
+after the switch: gpt-oss-120b, 3 boards, all correct and faithful, 0.6–0.7 s.
+
 ### Not covered yet
 
 - Boards where the player has made a mistake (a good tutor should point at it), and
-  boards with no singles at all, where the next move needs harder techniques.
+  boards with no singles at all, where the next move needs harder techniques. In
+  production both still get the v1 prompt.
 - A judge from another model family: on the free tiers available, gpt-oss-120b is the
   strongest model that answers; Gemini Pro models have no free quota.

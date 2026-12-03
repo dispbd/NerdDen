@@ -5,19 +5,12 @@
  */
 import type { Grid } from '../../src/lib/games/sudoku/shared.ts';
 import { boxOf, candidates, type Move } from './sudoku.ts';
+// Shared with production since prompt v4 shipped (src/lib/games/sudoku/singles.ts).
+import { unitCells, type Unit } from '../../src/lib/games/sudoku/singles.ts';
 
-export type Unit = 'row' | 'col' | 'box';
+export { unitCells, type Unit };
+
 const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-
-/** 0-based cells of a unit; index is 1-based like everywhere players see. */
-export function unitCells(unit: Unit, index: number): [number, number][] {
-	const i = index - 1;
-	if (unit === 'row') return DIGITS.map((_, c) => [i, c]);
-	if (unit === 'col') return DIGITS.map((_, r) => [r, i]);
-	const br = Math.floor(i / 3) * 3;
-	const bc = (i % 3) * 3;
-	return DIGITS.map((_, k) => [br + Math.floor(k / 3), bc + (k % 3)]);
-}
 
 export const present = (g: Grid, unit: Unit, index: number) =>
 	unitCells(unit, index)
